@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1422">
+  <title>Sala Particular · Minha biblioteca</title>
+  <link rel="icon" href="/assets/sala.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-inner">
+      <a class="brand" href="#inicio" aria-label="Sala Particular, início"><span class="brand-mark" aria-hidden="true">▶</span><span>SALA <b>PARTICULAR</b></span></a>
+      <nav aria-label="Biblioteca">
+        <a href="#inicio">Início</a><a href="#filmes">Filmes</a><a href="#series">Séries</a><a href="#favoritos">Favoritos</a>
+      </nav>
+      <div class="tools">
+        <label class="search"><i class="icon-search" aria-hidden="true"></i><input id="busca" type="search" placeholder="Buscar na biblioteca" aria-label="Buscar na biblioteca"></label>
+        <button id="abrir-envio" class="button primary" hidden><span aria-hidden="true">＋</span> Adicionar</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div><h1 id="titulo">Minha biblioteca</h1><p id="contagem" class="muted" aria-live="polite">Carregando biblioteca…</p></div>
+      <label class="sort"><span>Ordenar por</span><select id="ordenar"><option value="recentes">Adicionados agora</option><option value="titulo">Título (A–Z)</option></select></label>
+    </div>
+    <p id="aviso" class="notice" role="status" hidden></p>
+    <section id="continuar" class="shelf" aria-labelledby="continuar-titulo" hidden>
+      <h2 id="continuar-titulo">Continue assistindo</h2><div id="progresso" class="continue-grid"></div>
+    </section>
+    <section id="catalogo" aria-label="Catálogo"><div id="grade" class="grid"></div></section>
+    <section id="vazio" class="empty" hidden>
+      <div class="empty-icon" aria-hidden="true">▷</div><div><h2 id="vazio-titulo"></h2><p id="vazio-texto"></p></div><button class="button primary" id="primeiro-envio">Adicionar vídeo</button>
+    </section>
+    <section id="amostra" class="shelf sample" aria-labelledby="amostra-titulo" hidden>
+      <div class="section-heading"><h2 id="amostra-titulo">Prévia da biblioteca</h2><span>Capas ilustrativas</span></div>
+      <div id="amostra-grade" class="grid"></div>
+    </section>
+  </main>
+  <footer>
+    <span id="conta-ativa">Sala Particular</span>
+    <div class="footer-actions">
+      <button id="abrir-contas" class="signout" type="button" hidden>Contas</button>
+      <button id="abrir-tmdb" class="signout" type="button" hidden>Configurar TMDB</button>
+      <button id="abrir-creditos" class="signout" type="button">Créditos</button>
+      <form action="/sair" method="post"><button class="signout" type="submit">Sair</button></form>
+    </div>
+  </footer>
+  <dialog id="envio" aria-labelledby="envio-titulo">
+    <form id="envio-form" class="modal">
+      <div class="modal-heading"><h2 id="envio-titulo">Adicionar vídeo</h2><button class="icon-button" type="button" id="fechar-envio" aria-label="Fechar">×</button></div>
+      <label class="drop"><strong>Escolher arquivo</strong><span>MP4, M4V, WebM ou MOV</span><input id="arquivo" type="file" accept=".mp4,.m4v,.webm,.mov" required></label>
+      <p class="muted">Para assistir no iPad, prefira MP4 com vídeo H.264 e áudio AAC.</p>
+      <progress id="envio-progresso" max="100" value="0" hidden></progress>
+      <p id="envio-aviso" role="status" hidden></p>
+      <div class="modal-actions"><button class="button secondary" type="button" id="cancelar-envio">Cancelar</button><button class="button primary" id="enviar" type="submit">Enviar vídeo</button></div>
+    </form>
+  </dialog>
+  <dialog id="reproducao" class="watch-dialog" aria-labelledby="video-titulo">
+    <div class="modal watch-modal">
+      <div class="modal-heading watch-heading">
+        <div><h2 id="video-titulo"></h2><p id="video-info" class="muted"></p></div>
+        <div class="watch-actions">
+          <button class="button secondary" id="abrir-modo-tv" type="button">Modo TV</button>
+          <button class="icon-button" id="fechar-video" type="button" aria-label="Fechar player">×</button>
+        </div>
+      </div>
+      <div class="watch-stage">
+        <video id="video" controls playsinline webkit-playsinline preload="metadata"></video>
+        <label class="watch-quality"><span>Qualidade</span>
+          <select id="video-qualidade" aria-describedby="video-qualidade-atual">
+            <option value="auto">Automática</option>
+            <option value="original">Original</option>
+          </select>
+          <small id="video-qualidade-atual"></small>
+        </label>
+        <div id="controles-video" class="watch-controls" role="group" aria-label="Controles de vídeo" hidden>
+          <input id="video-posicao" class="watch-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Posição do vídeo" disabled>
+          <div class="watch-control-row">
+            <button class="button secondary" id="video-play" type="button">Reproduzir</button>
+            <span id="video-tempo" class="watch-time">0:00 / 0:00</span>
+            <div class="watch-actions">
+              <button class="button secondary" id="video-som" type="button" aria-pressed="false">Sem som</button>
+              <button class="button secondary" id="video-legenda" type="button" aria-pressed="false" hidden>Legenda</button>
+              <button class="button secondary" id="sair-modo-tv" type="button" hidden>Sair do modo TV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p id="video-aviso" role="status" hidden></p>
+      <p id="video-sinopse" class="muted" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="ficha-dialog" class="ficha-dialog" aria-labelledby="ficha-titulo">
+    <div class="modal">
+      <div class="modal-heading">
+        <div><h2 id="ficha-titulo">Ficha do vídeo</h2><p id="ficha-arquivo" class="muted"></p></div>
+        <button class="icon-button" id="fechar-ficha" type="button" aria-label="Fechar ficha">×</button>
+      </div>
+      <form id="tmdb-busca" class="metadata-form" hidden>
+        <div class="search-fields">
+          <label>Título no TMDB<input id="tmdb-titulo" maxlength="160" required></label>
+          <label>Ano<input id="tmdb-ano" maxlength="4" inputmode="numeric" pattern="[0-9]{4}"></label>
+          <button class="button secondary" id="buscar-tmdb" type="submit">Buscar no TMDB</button>
+        </div>
+        <p id="tmdb-busca-aviso" class="muted" role="status" hidden></p>
+        <div id="tmdb-resultados" class="metadata-results"></div>
+      </form>
+      <form id="ficha-form" class="metadata-form" hidden>
+        <div class="ficha-grid">
+          <div>
+            <img id="ficha-imagem" class="ficha-cover" alt="Prévia da capa" hidden>
+            <label id="ficha-capas-label" hidden>Capas do TMDB<select id="ficha-capas"></select></label>
+            <label class="ficha-file">Enviar capa<input type="file" id="ficha-capa-local" accept="image/jpeg,image/png,image/webp"></label>
+            <label id="ficha-limpar-label" class="ficha-check" hidden><input type="checkbox" id="ficha-limpar"> Remover capa enviada</label>
+          </div>
+          <div class="metadata-form">
+            <div class="ficha-fields">
+              <label>Título<input id="ficha-nome" maxlength="160" required></label>
+              <label>Ano<input id="ficha-ano" maxlength="4" inputmode="numeric" pattern="[0-9]{4}"></label>
+            </div>
+            <label>Sinopse<textarea id="ficha-sinopse" rows="5" maxlength="5000"></textarea></label>
+            <label>Gêneros<input id="ficha-generos" maxlength="400" placeholder="Separados por vírgula"></label>
+            <label>Elenco<input id="ficha-elenco" maxlength="600" placeholder="Separado por vírgula"></label>
+          </div>
+        </div>
+        <p id="ficha-aviso" class="muted" role="status" hidden></p>
+        <div class="modal-actions"><button id="ficha-assistir" class="button secondary" type="button">Assistir</button><button id="salvar-ficha" class="button primary" type="submit">Salvar ficha</button></div>
+      </form>
+      <section id="ficha-leitura" class="metadata-form" hidden>
+        <div class="ficha-grid">
+          <img id="leitura-capa" class="ficha-cover" alt="" hidden>
+          <div class="metadata-form">
+            <h2 id="leitura-titulo"></h2>
+            <p id="leitura-info" class="muted"></p>
+            <p id="leitura-sinopse"></p>
+            <p id="leitura-elenco" class="muted" hidden></p>
+          </div>
+        </div>
+        <div class="modal-actions"><button id="leitura-assistir" class="button primary" type="button">Assistir</button></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="tmdb-dialog" aria-labelledby="tmdb-config-titulo">
+    <form class="modal metadata-form" id="tmdb-config">
+      <div class="modal-heading"><h2 id="tmdb-config-titulo">Configurar TMDB</h2><button id="fechar-tmdb" class="icon-button" type="button" aria-label="Fechar configuração">×</button></div>
+      <p class="muted">Abra as configurações da sua conta no TMDB e copie o <b>API Read Access Token</b>. O token fica salvo neste PC.</p>
+      <a class="text-link" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">Abrir configurações da conta TMDB</a>
+      <label>Token de leitura<input id="tmdb-token" type="password" maxlength="2048" autocomplete="off" required></label>
+      <p id="tmdb-config-aviso" class="muted" role="status" hidden></p>
+      <div class="modal-actions"><button class="button primary" id="salvar-tmdb" type="submit">Validar e salvar</button></div>
+    </form>
+  </dialog>
+  <dialog id="creditos" aria-labelledby="creditos-titulo">
+    <div class="modal">
+      <div class="modal-heading"><h2 id="creditos-titulo">Créditos</h2><button id="fechar-creditos" class="icon-button" type="button" aria-label="Fechar créditos">×</button></div>
+      <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer"><img class="tmdb-logo" src="/assets/tmdb.svg" alt="The Movie Database"></a>
+      <p class="muted">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </div>
+  </dialog>
+  <dialog id="contas-dialog" aria-labelledby="contas-titulo">
+    <div class="modal">
+      <div class="modal-heading"><h2 id="contas-titulo">Contas da Sala</h2><button id="fechar-contas" class="icon-button" type="button" aria-label="Fechar contas">×</button></div>
+      <ul id="contas-lista" class="account-list" aria-label="Contas existentes"></ul>
+      <form id="contas-form" class="metadata-form">
+        <h2>Criar conta</h2>
+        <label>Nome<input id="conta-nome" maxlength="64" autocomplete="off" required></label>
+        <label>Usuário<input id="conta-usuario" minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" autocomplete="off" required></label>
+        <label>Senha<input id="conta-senha" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+        <p class="muted">Cada conta tem seu próprio progresso e favoritos.</p>
+        <p id="contas-aviso" class="muted" role="status" hidden></p>
+        <div class="modal-actions"><button id="salvar-conta" class="button primary" type="submit">Criar conta</button></div>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>
